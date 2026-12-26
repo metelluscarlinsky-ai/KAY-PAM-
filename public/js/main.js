@@ -1,5 +1,5 @@
 /* ============================================
-   KAY PAM - Logique principale
+   KAY PAM - Logique principale (v2)
    ============================================ */
 
 const API = '';
@@ -8,10 +8,12 @@ const USER_KEY = 'kp_user';
 
 function getToken() { return localStorage.getItem(TOKEN_KEY); }
 function getUser() { try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch { return null; } }
+
 function setAuth(user, token) {
   localStorage.setItem(TOKEN_KEY, token);
   localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
+
 function clearAuth() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
@@ -31,35 +33,41 @@ async function apiFetch(url, options = {}) {
 }
 
 function escapeHTML(str) {
-  return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+  return String(str || '').replace(/[&<>"']/g, s => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
 }
 
 function formatPrix(prix) {
   return Number(prix || 0).toLocaleString('fr-FR') + ' GDES';
 }
 
-function watermarkedPhoto(url, nomProprietaire, adresse) {
-  return url;
-}
-
-/* ---------- Nav ---------- */
-
 function updateNavAuth() {
   const user = getUser();
-  const authLinks = document.querySelectorAll('[data-auth-link]');
-  const guestLinks = document.querySelectorAll('[data-guest-link]');
-  const userNameEl = document.querySelectorAll('[data-user-name]');
-  const logoutBtns = document.querySelectorAll('[data-logout]');
-
-  authLinks.forEach(el => el.classList.toggle('d-none', !user));
-  guestLinks.forEach(el => el.classList.toggle('d-none', !!user));
-  userNameEl.forEach(el => { if (user) el.textContent = user.nom; });
-  logoutBtns.forEach(btn => btn.addEventListener('click', e => {
-    e.preventDefault(); clearAuth(); window.location.href = 'index.html';
+  document.querySelectorAll('[data-auth-link]').forEach(el => el.classList.toggle('d-none', !user));
+  document.querySelectorAll('[data-guest-link]').forEach(el => el.classList.toggle('d-none', !!user));
+  document.querySelectorAll('[data-user-name]').forEach(el => { if (user) el.textContent = user.nom; });
+  document.querySelectorAll('[data-logout]').forEach(btn => btn.addEventListener('click', e => {
+    e.preventDefault();
+    clearAuth();
+    window.location.href = 'index.html';
   }));
 }
 
-/* ---------- Rendu cartes ---------- */
+/* ---------- Kat OpenStreetMap ---------- */
+
+function initMap(lat, lng, containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (!lat || !lng) {
+    el.innerHTML = '<p class="section-desc">Pozisyon GPS pa disponib.</p>';
+    return;
+  }
+  const url = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.01}%2C${lat - 0.01}%2C${lng + 0.01}%2C${lat + 0.01}&layer=mapnik&marker=${lat}%2C${lng}`;
+  el.innerHTML = `<iframe src="${url}" style="width:100%;height:320px;border:1px solid var(--border-soft);border-radius:0.75rem;" loading="lazy"></iframe>`;
+}
+
+/* ---------- Cartes annonces ---------- */
 
 function propertyCardHTML(a) {
   const img = (a.photos && a.photos[0]) || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=900&q=80';
@@ -85,11 +93,60 @@ function propertyCardHTML(a) {
             ${a.surface ? `<span>${a.surface} pye kare</span>` : ''}
             ${a.adresse ? `<span>${escapeHTML(a.adresse)}</span>` : ''}
           </div>
-          <a href="${waLink}" target="_blank" rel="noopener" class="btn-outline-gold mt-auto" style="align-self:flex-start;">Kontakte sou WhatsApp</a>
+          <div class="d-flex gap-2 mt-auto">
+            <a href="${waLink}" target="_blank" rel="noopener" class="btn-outline-gold" style="font-size:0.75rem;padding:0.45rem 0.8rem;">WhatsApp</a>
+            <button class="btn-outline-gold" style="font-size:0.75rem;padding:0.45rem 0.8rem;" data-detail="${a.id}">Detay</button>
+          </div>
         </div>
       </article>
     </div>
   `;
+}
+
+function bindDetailButtons(container) {
+  container.querySelectorAll('[data-detail]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      try {
+        const a = await apiFetch('/api/annonces/' + btn.dataset.detail);
+        const modalEl = document.getElementById('detailModal');
+        const body = document.getElementById('detailModalBody');
+
+        if (!modalEl || !body) {
+          window.location.href = 'annonce.html?id=' + btn.dataset.detail;
+          return;
+        }
+
+        const photos = (a.photos || []).map(p =>
+          `<img src="${escapeHTML(p)}" alt="Foto kay" style="width:100%;max-height:220px;object-fit:cover;border-radius:0.5rem;margin-bottom:0.5rem;">`
+        ).join('');
+
+        body.innerHTML = `
+          <div class="row g-3">
+            <div class="col-md-6">${photos || '<p class="section-desc">Pa gen foto.</p>'}</div>
+            <div class="col-md-6">
+              <h4 class="serif text-gold">${escapeHTML(a.titre)}</h4>
+              <p class="section-desc">${escapeHTML(a.description || '')}</p>
+              <p class="text-gold serif" style="font-size:1.4rem;">${formatPrix(a.prix)}</p>
+              <div class="meta mb-2">
+                ${a.chambres ? `<span>${a.chambres} chanm</span>` : ''}
+                ${a.sdb ? `<span>${a.sdb} sdb</span>` : ''}
+                ${a.surface ? `<span>${a.surface} pye kare</span>` : ''}
+                ${a.adresse ? `<span>${escapeHTML(a.adresse)}</span>` : ''}
+              </div>
+              ${a.video_url ? `<video src="${escapeHTML(a.video_url)}" controls style="width:100%;border-radius:0.5rem;margin-bottom:0.5rem;"></video>` : ''}
+              <div id="detailMap"></div>
+            </div>
+          </div>
+        `;
+
+        const modal = new bootstrap.Modal(modalEl);
+        modal.show();
+        setTimeout(() => initMap(a.latitude, a.longitude, 'detailMap'), 400);
+      } catch (err) {
+        alert('Erè chajman detay: ' + err.message);
+      }
+    });
+  });
 }
 
 /* ---------- Home ---------- */
@@ -99,7 +156,9 @@ async function loadHomeListings() {
   if (!container) return;
   try {
     const list = await apiFetch('/api/annonces');
-    container.innerHTML = list.slice(0, 6).map(propertyCardHTML).join('') || '<p class="section-desc">Pa gen anons pou kounye a.</p>';
+    container.innerHTML = list.slice(0, 6).map(propertyCardHTML).join('') ||
+      '<p class="section-desc">Pa gen anons pou kounye a.</p>';
+    bindDetailButtons(container);
   } catch (e) {
     container.innerHTML = '<p class="section-desc">Pa gen anons ki disponib.</p>';
   }
@@ -108,6 +167,16 @@ async function loadHomeListings() {
 function initHomeSearch() {
   const form = document.getElementById('homeSearchForm');
   if (!form) return;
+
+  // Ranpli seleksyon katye a ak zòn reyèl yo si ZONES_GONAIVES egziste
+  if (typeof ZONES_GONAIVES !== 'undefined') {
+    const sel = form.querySelector('[name="katye"]');
+    if (sel && sel.tagName === 'SELECT') {
+      sel.innerHTML = '<option value="">Tout kote</option>' +
+        ZONES_GONAIVES.map(z => `<option>${escapeHTML(z)}</option>`).join('');
+    }
+  }
+
   form.addEventListener('submit', e => {
     e.preventDefault();
     const params = new URLSearchParams();
@@ -143,6 +212,14 @@ async function initAnnoncesPage() {
   const filterMax = document.getElementById('filterMax');
   const searchInput = document.getElementById('filterSearch');
 
+  // Ranpli filtè katye a ak zòn reyèl yo
+  if (filterKatye && typeof ZONES_GONAIVES !== 'undefined') {
+    if (filterKatye.tagName === 'SELECT') {
+      filterKatye.innerHTML = '<option value="">Tout zòn</option>' +
+        ZONES_GONAIVES.map(z => `<option>${escapeHTML(z)}</option>`).join('');
+    }
+  }
+
   if (filterType && params.get('type')) filterType.value = params.get('type');
   if (filterCategorie && params.get('categorie')) filterCategorie.value = params.get('categorie');
   if (filterKatye && params.get('katye')) filterKatye.value = params.get('katye');
@@ -163,6 +240,7 @@ async function initAnnoncesPage() {
         return;
       }
       grid.innerHTML = list.map(propertyCardHTML).join('');
+      bindDetailButtons(grid);
     } catch (e) {
       grid.innerHTML = '<p class="section-desc">Erè chajman.</p>';
     }
@@ -187,20 +265,37 @@ async function initPublierPage() {
     return;
   }
 
+  // Ranpli seleksyon katye a ak zòn reyèl yo
+  const katyeInput = form.querySelector('[name="adresse"]');
+  if (katyeInput && typeof ZONES_GONAIVES !== 'undefined') {
+    const dl = document.createElement('datalist');
+    dl.id = 'zonesList';
+    dl.innerHTML = ZONES_GONAIVES.map(z => `<option value="${escapeHTML(z)}">`).join('');
+    document.body.appendChild(dl);
+    katyeInput.setAttribute('list', 'zonesList');
+  }
+
   let lat = null, lng = null;
   const geoStatus = document.getElementById('geoStatus');
   const geoBtn = document.getElementById('geoBtn');
   if (geoBtn) {
     geoBtn.addEventListener('click', () => {
-      if (!navigator.geolocation) { geoStatus.textContent = 'Navigatè pa sipòte GPS.'; return; }
+      if (!navigator.geolocation) {
+        geoStatus.textContent = 'Navigatè pa sipòte GPS.';
+        return;
+      }
       geoStatus.textContent = 'Ap chèche pozisyon...';
       navigator.geolocation.getCurrentPosition(pos => {
         lat = pos.coords.latitude;
         lng = pos.coords.longitude;
         geoStatus.innerHTML = `Pozisyon jwenn: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-        document.getElementById('latitude').value = lat;
-        document.getElementById('longitude').value = lng;
-      }, () => { geoStatus.textContent = 'Pa ka jwenn pozisyon.'; }, { enableHighAccuracy: true, timeout: 15000 });
+        const latEl = document.getElementById('latitude');
+        const lngEl = document.getElementById('longitude');
+        if (latEl) latEl.value = lat;
+        if (lngEl) lngEl.value = lng;
+      }, () => {
+        geoStatus.textContent = 'Pa ka jwenn pozisyon.';
+      }, { enableHighAccuracy: true, timeout: 15000 });
     });
   }
 
@@ -217,7 +312,10 @@ async function initPublierPage() {
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const fd = new FormData(form);
-    if (lat !== null) { fd.set('latitude', lat); fd.set('longitude', lng); }
+    if (lat !== null) {
+      fd.set('latitude', lat);
+      fd.set('longitude', lng);
+    }
 
     const submitBtn = form.querySelector('button[type="submit"]');
     submitBtn.disabled = true;
