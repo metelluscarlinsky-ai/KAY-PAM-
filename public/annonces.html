@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Anons - KAY PAM</title>
+  <title>Kay ki Disponib yo - KAY PAM</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="manifest" href="manifest.json">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -11,40 +11,102 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
 <nav class="navbar-kg">
   <div class="container d-flex align-items-center justify-content-between">
     <a href="index.html" class="brand">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V21H3V10.5z"/><path d="M9 21V13h6v8"/></svg>
-      KAY PAM
+      <span>KAY PAM</span>
     </a>
-    <div class="d-flex align-items-center gap-2">
-      <a href="annonces.html" class="nav-link active">Anons</a>
-      <a href="publier.html" class="nav-link">Pibliye</a>
-      <a href="login.html" class="btn-outline-gold">Konekte</a>
+    <button class="btn d-lg-none" style="color:var(--gold);border:none;background:transparent;" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Meni">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+    <div class="collapse d-lg-flex align-items-center justify-content-between flex-grow-1" id="navMenu">
+      <ul class="navbar-nav mx-lg-auto d-flex flex-lg-row gap-lg-1 ps-lg-4">
+        <li><a class="nav-link" href="index.html">Akèy</a></li>
+        <li><a class="nav-link active" href="annonces.html">Kay yo</a></li>
+        <li><a class="nav-link" href="publier.html">Pibliye Kay</a></li>
+        <li><a class="nav-link" href="portfolio.html">Portfolio</a></li>
+        <li><a class="nav-link" href="paiement.html">Peyman</a></li>
+        <li><a class="nav-link" href="contact.html">Kontakte</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2">
+        <a href="login.html" class="btn-outline-gold" data-guest-link>Konekte</a>
+        <a href="register.html" class="btn-gold" data-guest-link>Enskri</a>
+        <a href="dashboard.html" class="btn-outline-gold" data-auth-link><span data-user-name></span></a>
+        <a href="#" class="btn-outline-gold" data-logout data-auth-link>Dekonekte</a>
+      </div>
     </div>
   </div>
 </nav>
 
-<section class="section-kg">
+<section class="section-kg pt-4">
   <div class="container">
-    <p class="section-eyebrow">Lis Anons</p>
-    <h1 class="section-title mb-4">Anons ki Disponib yo</h1>
+    <p class="section-eyebrow">Kay ki Disponib yo</p>
+    <h1 class="section-title mb-3">Tout Kay nan Gonaïves</h1>
 
-    <div class="row g-3 mb-4 form-kg">
-      <div class="col-md-3"><label>Tip</label><select id="filterType" class="form-select"><option value="">Tout</option><option>Vann</option><option>Lwe</option></select></div>
-      <div class="col-md-3"><label>Kategori</label><select id="filterCategorie" class="form-select"><option value="">Tout</option><option>Kay</option><option>Apartman</option><option>Teren</option><option>Komèsyal</option><option>Depo</option></select></div>
-      <div class="col-md-3"><label>Adrès / Katye</label><input type="text" id="filterKatye" class="form-control" placeholder="Eg: Boisrond"></div>
-      <div class="col-md-3"><label>Rechèch</label><input type="text" id="filterSearch" class="form-control" placeholder="Tit oswa deskripsyon"></div>
-      <div class="col-md-3"><label>Pri min (GDES)</label><input type="number" id="filterMin" class="form-control" placeholder="0"></div>
-      <div class="col-md-3"><label>Pri max (GDES)</label><input type="number" id="filterMax" class="form-control" placeholder="10000000"></div>
+    <!-- Bar rechèch konpakt -->
+    <div class="search-bar mb-4" style="margin-top:0;">
+      <div class="field">
+        <select id="filterType">
+          <option value="">Tip: Tout</option>
+          <option>Vann</option>
+          <option>Lwe</option>
+        </select>
+      </div>
+      <div class="field">
+        <select id="filterCategorie">
+          <option value="">Kategori: Tout</option>
+          <option>Kay</option>
+          <option>Apartman</option>
+          <option>Teren</option>
+          <option>Komèsyal</option>
+          <option>Depo</option>
+        </select>
+      </div>
+      <div class="field">
+        <select id="filterKatye">
+          <option value="">Zòn: Tout Gonaïves</option>
+        </select>
+      </div>
+      <div class="field">
+        <input type="text" id="filterSearch" placeholder="Chache tit oswa deskripsyon...">
+      </div>
     </div>
 
-    <div class="row g-4" id="annoncesGrid"></div>
+    <!-- GALRI KAY YO -->
+    <div class="row g-4" id="annoncesGrid">
+      <div class="col-12 text-center py-5">
+        <p class="section-desc mx-auto">Ap chaje kay yo...</p>
+      </div>
+    </div>
   </div>
 </section>
 
-<footer class="footer-kg"><div class="container"><div class="footer-bottom d-flex flex-wrap justify-content-between gap-2" style="border-top:none;margin-top:0;padding-top:0;"><span>2026 KAY PAM. Tout dwa rezève.</span><span class="serif" style="color:var(--gold);">Live. Invest. Belong.</span></div></div></footer>
+<!-- Modal Detay Kay la -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content modal-content-kg">
+      <div class="modal-header border-0">
+        <h5 class="modal-title serif text-gold">Detay Kay la</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fèmen"></button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer-kg">
+  <div class="container">
+    <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2" style="border-top:none;margin-top:0;padding-top:0;">
+      <span>2026 KAY PAM. Tout dwa rezève.</span>
+      <span class="serif" style="color:var(--gold);">Live. Invest. Belong.</span>
+    </div>
+  </div>
+</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/zones.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
