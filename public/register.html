@@ -1,59 +1,41 @@
 <!DOCTYPE html>
-<html lang="ht">
+<html lang="ht" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0A0A">
   <title>Enskri - KAY PAM</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<div class="admin-shell">
-  <div class="admin-card" style="max-width:500px;">
-    <p class="section-eyebrow">Enskri</p>
-    <h2 class="section-title mb-3">Kreye Kont KAY PAM</h2>
-    <p class="section-desc mb-4">Premye mwa gratis pou tout moun. Lokatè ak achtè: gratis nèt.</p>
-    <form id="registerForm" class="form-kg">
-      <div class="mb-3"><label>Non konplè *</label><input type="text" name="nom" class="form-control" required></div>
-      <div class="mb-3"><label>Imèl *</label><input type="email" name="email" class="form-control" required></div>
-      <div class="mb-3"><label>Telefòn *</label><input type="tel" name="telephone" class="form-control" required></div>
-      <div class="mb-3"><label>Modpas *</label><input type="password" name="password" class="form-control" required minlength="6"></div>
-      <div class="mb-3">
-        <label>Mwen se *</label>
-        <select name="role" class="form-select" required>
-          <option value="locataire">Lokatè / Achtè (gratis)</option>
-          <option value="proprietaire">Propriétè (premye mwa gratis, apre 1000 GDES/mwa)</option>
-        </select>
-      </div>
-      <div id="registerError" class="d-none" style="color:#c0392b;font-size:0.85rem;margin-bottom:1rem;"></div>
-      <button type="submit" class="btn-gold w-100 justify-content-center">Kreye Kont</button>
-    </form>
-    <p class="section-desc mt-4" style="font-size:0.85rem;">Gen kont deja? <a href="login.html" class="text-gold">Konekte</a></p>
-  </div>
-</div>
-<script src="js/main.js"></script>
+<header id="nav"></header>
+<main class="page"><div class="container" style="max-width:500px">
+  <form class="panel gold" id="form">
+    <p class="eyebrow">Enskri</p><h1 class="h3 mb-3">Kreye kont ou</h1>
+    <label for="nom">Non konplè</label><input class="form-control mb-3" id="nom" name="nom" autocomplete="name" maxlength="120" required>
+    <label for="email">Imèl</label><input class="form-control mb-3" id="email" name="email" type="email" autocomplete="email" required>
+    <label for="telephone">Telefòn (WhatsApp)</label><input class="form-control mb-3" id="telephone" name="telephone" type="tel" autocomplete="tel" minlength="8" required>
+    <label for="password">Modpas (6 karaktè omwen)</label><input class="form-control mb-3" id="password" name="password" type="password" autocomplete="new-password" minlength="6" required>
+    <label for="role">Mwen se</label><select class="form-select mb-3" id="role" name="role"><option value="locataire">Lokatè oswa achtè (gratis)</option><option value="proprietaire">Propriétè (1 mwa gratis, apre 1000 GDES/mwa)</option></select>
+    <button class="btn-gold w-100">Kreye kont</button>
+    <p class="muted small-2 mt-3 mb-0">Ou gen kont deja? <a class="text-gold" href="login.html">Konekte</a></p>
+  </form>
+</div></main>
+<footer id="foot"></footer>
+<script src="/js/main.js"></script>
 <script>
-const params = new URLSearchParams(window.location.search);
-if (params.get('role') === 'proprietaire') {
-  document.querySelector('select[name="role"]').value = 'proprietaire';
-}
-document.getElementById('registerForm').addEventListener('submit', async e => {
+if (new URLSearchParams(location.search).get('role') === 'proprietaire') $('#role').value = 'proprietaire';
+$('#form').addEventListener('submit', e => {
   e.preventDefault();
-  const fd = new FormData(e.target);
-  const payload = {
-    nom: fd.get('nom'), email: fd.get('email'), telephone: fd.get('telephone'),
-    password: fd.get('password'), role: fd.get('role')
-  };
-  try {
-    const data = await apiFetch('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) });
+  run(e.submitter, async () => {
+    const data = await api('/api/auth/register', 'POST', Object.fromEntries(new FormData(e.target)));
     setAuth(data.user, data.token);
-    window.location.href = 'dashboard.html';
-  } catch (err) {
-    const el = document.getElementById('registerError');
-    el.classList.remove('d-none'); el.textContent = err.message;
-  }
+    location.href = 'dashboard.html';
+  });
 });
 </script>
 </body>

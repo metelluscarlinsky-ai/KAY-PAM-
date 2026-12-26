@@ -16,7 +16,7 @@ services:
       - key: ADMIN_EMAIL
         value: ogsunentreprise@gmail.com
       - key: ADMIN_PASSWORD
-        value: admin2026
+        sync: false
       - key: AWS_ENDPOINT_URL_S3
         value: https://br-rough-flower-bonqrxp3.storage.c-11.us-east-2.aws.neon.tech
       - key: AWS_ACCESS_KEY_ID

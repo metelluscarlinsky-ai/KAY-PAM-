@@ -1,112 +1,95 @@
 <!DOCTYPE html>
-<html lang="ht">
+<html lang="ht" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0A0A">
   <title>Admin - KAY PAM</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
-<div class="admin-shell">
-  <div class="w-100" style="max-width:1100px;">
-    <div id="adminGate" class="admin-card mx-auto">
-      <p class="section-eyebrow">Panel Admin</p>
-      <h2 class="section-title mb-3">Akèy Admin</h2>
-      <form id="adminLoginForm" class="form-kg">
-        <div class="mb-3"><label>Imèl</label><input type="email" name="email" class="form-control" required></div>
-        <div class="mb-3"><label>Modpas</label><input type="password" name="password" class="form-control" required></div>
-        <div id="loginError" class="d-none" style="color:#c0392b;font-size:0.85rem;margin-bottom:1rem;"></div>
-        <button type="submit" class="btn-gold w-100 justify-content-center">Antre</button>
-      </form>
-    </div>
-
-    <div id="adminPanel" class="admin-panel d-none">
-      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-        <div><p class="section-eyebrow mb-1">Panel Admin</p><h2 class="section-title mb-0">Jesyon KAY PAM</h2></div>
-        <div class="d-flex gap-2">
-          <a href="index.html" class="btn-outline-gold">Sit la</a>
-          <button id="logoutBtn" class="btn-outline-gold" style="border-color:#c0392b;color:#c0392b;">Dekonekte</button>
-        </div>
-      </div>
-      <div class="row g-4">
-        <div class="col-lg-8"><div class="admin-panel"><h4 class="serif mb-3">Anons</h4><div id="adminAnnonces"></div></div></div>
-        <div class="col-lg-4"><div class="admin-panel"><h4 class="serif mb-3">Itilizatè</h4><div id="adminUsers"></div></div></div>
-      </div>
-    </div>
+<body data-notabs="1">
+<main class="page"><div class="container" style="max-width:960px">
+  <form class="panel gold mx-auto d-none" id="gate" style="max-width:420px">
+    <p class="eyebrow">Aksè prive</p><h1 class="h3 mb-3">Panel admin</h1>
+    <label for="email">Imèl</label><input class="form-control mb-3" id="email" name="email" type="email" autocomplete="username" required>
+    <label for="password">Modpas</label><input class="form-control mb-3" id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn-gold w-100">Antre</button>
+  </form>
+  <div class="d-none" id="panel">
+    <div class="d-flex justify-content-between align-items-center mb-3"><h1 class="title mb-0">Jesyon</h1><button class="btn-line btn-danger-line btn-sm-kp" data-logout>Dekonekte</button></div>
+    <div class="tabs-kp"><button class="btn-gold btn-sm-kp" data-view="paiements">Peyman</button><button class="btn-line btn-sm-kp" data-view="annonces">Anons</button><button class="btn-line btn-sm-kp" data-view="users">Itilizatè</button></div>
+    <input class="form-control mb-3" id="filter" type="search" placeholder="Filtre lis la" aria-label="Filtre">
+    <div class="panel" id="rows"></div>
   </div>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="js/main.js"></script>
+</div></main>
+<script src="/js/main.js"></script>
 <script>
-async function loadAdmin() {
-  const user = getUser();
-  if (!user || user.role !== 'admin') { document.getElementById('adminGate').classList.remove('d-none'); return; }
-  document.getElementById('adminGate').classList.add('d-none');
-  document.getElementById('adminPanel').classList.remove('d-none');
+let view = 'paiements';
+const LABEL = { en_attente: 'Ap tann', valide: 'Valide', rejte: 'Rejte' };
+const btn = (action, id, label, danger) => `<button class="btn-line btn-sm-kp ${danger ? 'btn-danger-line' : ''}" data-action="${action}" data-id="${id}">${label}</button>`;
+const RENDER = {
+  paiements: p => `<div><strong>${esc(p.nom)}</strong> · ${gdes(p.montant)} (${p.mois} mwa)<div class="small-2 muted">${esc(p.methode)} · ${esc(p.reference)} · ${esc(p.telephone)} · ${dateFr(p.created_at)}</div></div>
+    <div class="d-flex gap-2 align-items-center">${p.statut === 'en_attente' ? btn('valide', p.id, 'Valide') + btn('rejte', p.id, 'Rejte', true) : `<span class="status ${esc(p.statut)}">${LABEL[p.statut]}</span>`}</div>`,
+  annonces: a => `<div style="flex:1 1 220px"><a href="annonce.html?id=${a.id}"><strong>${esc(a.titre)}</strong></a>${a.vip ? ' <span class="text-gold small-2">VIP</span>' : ''}<div class="small-2 muted">${prixText(a)} · ${esc(a.adresse)} · ${esc(a.proprietaire_nom)} (${esc(a.proprietaire_tel)}) · ${a.active ? 'Vizib' : 'Kache'}</div></div>
+    <div class="d-flex gap-2">${btn('vip', a.id, a.vip ? 'Retire VIP' : 'Mete VIP')}${btn('active', a.id, a.active ? 'Kache' : 'Remete')}${btn('delete', a.id, 'Efase', true)}</div>`,
+  users: u => `<div><strong>${esc(u.nom)}</strong> <span class="small-2 text-gold">${esc(u.role)}</span><div class="small-2 muted">${esc(u.email)} · ${esc(u.telephone)} · Ekspire: ${dateFr(u.subscription_expires_at)}</div></div>
+    ${u.role === 'proprietaire' ? btn('month', u.id, '+1 mwa') : ''}`
+};
+const ACTIONS = {
+  valide: id => api('/api/admin/paiements/' + id, 'PATCH', { statut: 'valide' }),
+  rejte: id => api('/api/admin/paiements/' + id, 'PATCH', { statut: 'rejte' }),
+  vip: id => api(`/api/admin/annonces/${id}/vip`, 'PATCH'),
+  active: id => api(`/api/annonces/${id}/active`, 'PATCH'),
+  delete: id => api('/api/annonces/' + id, 'DELETE'),
+  month: id => api(`/api/admin/users/${id}/abonnement`, 'PATCH', { mois: 1 })
+};
+const CONFIRM = { valide: 'Ou verifye lajan an rive? Valide peyman an?', rejte: 'Rejte peyman an?', delete: 'Efase anons sa a nèt?', month: 'Ajoute 1 mwa?' };
 
-  try {
-    const annonces = await apiFetch('/api/admin/annonces');
-    document.getElementById('adminAnnonces').innerHTML = annonces.map(a => `
-      <div class="admin-row d-flex flex-wrap justify-content-between gap-2">
-        <div style="flex:1 1 240px;">
-          <div class="d-flex align-items-center gap-2"><strong>${escapeHTML(a.titre)}</strong>${a.vip ? '<span class="badge-vip">VIP</span>' : ''}</div>
-          <div class="section-desc" style="font-size:0.8rem;">${escapeHTML(a.type)} - ${escapeHTML(a.categorie)} - ${escapeHTML(a.adresse || '')} - ${formatPrix(a.prix)}</div>
-          <div class="section-desc" style="font-size:0.8rem;">${escapeHTML(a.proprietaire_nom)} - ${escapeHTML(a.proprietaire_tel)} - ${escapeHTML(a.proprietaire_email)}</div>
-        </div>
-        <div class="d-flex gap-2">
-          <button class="btn-outline-gold" style="padding:0.35rem 0.7rem;font-size:0.75rem;" data-vip="${a.id}">${a.vip ? 'Retire VIP' : 'Make VIP'}</button>
-          <button class="btn-outline-gold" style="padding:0.35rem 0.7rem;font-size:0.75rem;border-color:#c0392b;color:#c0392b;" data-del="${a.id}">Efase</button>
-        </div>
-      </div>
-    `).join('');
-
-    document.querySelectorAll('[data-vip]').forEach(btn => btn.addEventListener('click', async () => {
-      await apiFetch('/api/admin/annonces/' + btn.dataset.vip + '/vip', { method: 'PATCH' });
-      loadAdmin();
-    }));
-    document.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', async () => {
-      if (!confirm('Efase?')) return;
-      await apiFetch('/api/annonces/' + btn.dataset.del, { method: 'DELETE' });
-      loadAdmin();
-    }));
-
-    const users = await apiFetch('/api/admin/users');
-    document.getElementById('adminUsers').innerHTML = users.map(u => `
-      <div class="admin-row">
-        <strong>${escapeHTML(u.nom)}</strong>
-        <div class="section-desc" style="font-size:0.8rem;">${escapeHTML(u.email)} - ${escapeHTML(u.role)}</div>
-        <div class="section-desc" style="font-size:0.75rem;">Abònman: ${u.subscription_expires_at ? new Date(u.subscription_expires_at).toLocaleDateString('fr-FR') : 'N/A'}</div>
-        ${u.role === 'proprietaire' ? `<button class="btn-outline-gold mt-2" style="padding:0.3rem 0.7rem;font-size:0.72rem;" data-renew="${u.id}">+1 mwa</button>` : ''}
-      </div>
-    `).join('');
-    document.querySelectorAll('[data-renew]').forEach(btn => btn.addEventListener('click', async () => {
-      await apiFetch('/api/admin/users/' + btn.dataset.renew + '/abonnement', { method: 'PATCH', body: JSON.stringify({ mois: 1 }) });
-      loadAdmin();
-    }));
-  } catch (e) { console.error(e); }
+async function load() {
+  const current = view;
+  const list = await api('/api/admin/' + current);
+  if (current !== view) return;
+  $('#rows').innerHTML = list.length ? list.map(x => `<div class="row-item">${RENDER[current](x)}</div>`).join('') : '<p class="muted mb-0">Lis la vid.</p>';
+  filter();
 }
-
-document.getElementById('adminLoginForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const fd = new FormData(e.target);
-  try {
-    const data = await apiFetch('/api/auth/login', { method: 'POST', body: JSON.stringify({ email: fd.get('email'), password: fd.get('password') }) });
-    if (data.user.role !== 'admin') throw new Error('Ou pa admin');
-    setAuth(data.user, data.token);
-    loadAdmin();
-  } catch (err) {
-    const el = document.getElementById('loginError');
-    el.classList.remove('d-none'); el.textContent = err.message;
-  }
+function filter() {
+  const term = $('#filter').value.toLowerCase();
+  $$('#rows .row-item').forEach(r => r.classList.toggle('d-none', !r.textContent.toLowerCase().includes(term)));
+}
+function start() {
+  const isAdmin = getUser() && getUser().role === 'admin';
+  $('#gate').classList.toggle('d-none', !!isAdmin);
+  $('#panel').classList.toggle('d-none', !isAdmin);
+  if (isAdmin) load().catch(e => toast(e.message, true));
+}
+$('#filter').addEventListener('input', filter);
+$$('[data-view]').forEach(b => b.addEventListener('click', () => {
+  view = b.dataset.view;
+  $$('[data-view]').forEach(x => x.className = (x === b ? 'btn-gold' : 'btn-line') + ' btn-sm-kp');
+  load().catch(e => toast(e.message, true));
+}));
+$('#rows').addEventListener('click', e => {
+  const b = e.target.closest('[data-action]');
+  if (!b) return;
+  const action = b.dataset.action;
+  if (CONFIRM[action] && !confirm(CONFIRM[action])) return;
+  run(b, async () => { await ACTIONS[action](b.dataset.id); await load(); });
 });
-
-document.getElementById('logoutBtn').addEventListener('click', () => { clearAuth(); window.location.href = 'index.html'; });
-
-document.addEventListener('DOMContentLoaded', loadAdmin);
+$('#gate').addEventListener('submit', e => {
+  e.preventDefault();
+  run(e.submitter, async () => {
+    const data = await api('/api/auth/login', 'POST', Object.fromEntries(new FormData(e.target)));
+    if (data.user.role !== 'admin') throw new Error('Kont sa a pa admin.');
+    setAuth(data.user, data.token);
+    location.reload();
+  });
+});
+start();
 </script>
 </body>
 </html>

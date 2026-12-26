@@ -1,102 +1,35 @@
 <!DOCTYPE html>
-<html lang="ht">
+<html lang="ht" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kontakte Nou - KAY PAM</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0A0A">
+  <title>Kontak - KAY PAM</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-
-<nav class="navbar-kg">
-  <div class="container d-flex align-items-center justify-content-between">
-    <a href="index.html" class="brand">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V21H3V10.5z"/><path d="M9 21V13h6v8"/></svg>
-      <span>KAY PAM</span>
-    </a>
-    <div class="d-flex gap-2">
-      <a href="annonces.html" class="nav-link">Kay yo</a>
-      <a href="publier.html" class="nav-link">Pibliye</a>
-      <a href="login.html" class="btn-outline-gold">Konekte</a>
-    </div>
-  </div>
-</nav>
-
-<section class="section-kg">
-  <div class="container" style="max-width:720px;">
-    <p class="section-eyebrow">Kontak</p>
-    <h1 class="section-title mb-3">Antre Enfòmasyon Ou</h1>
-    <p class="section-desc mb-4">Si w gen yon kesyon sou yon kay, oswa w vle kontakte ekip KAY PAM, ranpli fòm sa a. Nou pral reponn ou byento.</p>
-
-    <form id="contactForm" class="form-kg row g-3">
-      <div class="col-md-6">
-        <label>Non konplè *</label>
-        <input type="text" name="nom" class="form-control" required>
-      </div>
-      <div class="col-md-6">
-        <label>Telefòn / WhatsApp *</label>
-        <input type="tel" name="telephone" class="form-control" placeholder="Eg: 32924776" required>
-      </div>
-      <div class="col-12">
-        <label>Imèl</label>
-        <input type="email" name="email" class="form-control" placeholder="imel@egzanp.com">
-      </div>
-      <div class="col-12">
-        <label>Ki jan nou ka ede w? *</label>
-        <select name="sujet" class="form-select" required>
-          <option value="">Chwazi yon sijè</option>
-          <option>Mwen enterese ak yon kay pou lwe</option>
-          <option>Mwen enterese ak yon kay pou achte</option>
-          <option>Mwen vle pibliye yon kay</option>
-          <option>Kesyon sou abònman oswa peyman</option>
-          <option>Lòt kesyon</option>
-        </select>
-      </div>
-      <div class="col-12">
-        <label>Mesaj ou *</label>
-        <textarea name="message" class="form-control" rows="5" placeholder="Ekri mesaj ou isit la..." required></textarea>
-      </div>
-      <div class="col-12 d-flex flex-wrap gap-2">
-        <button type="submit" class="btn-gold">Voye Mesaj la</button>
-        <a href="https://wa.me/50932924776" target="_blank" rel="noopener" class="btn-outline-gold">Pale dirèk sou WhatsApp</a>
-      </div>
-    </form>
-
-    <div class="payment-card mt-4">
-      <h4 class="serif text-gold mb-2">Enfòmasyon Admin</h4>
-      <p class="section-desc mb-1">WhatsApp: <a href="https://wa.me/50932924776" class="text-gold">32924776</a></p>
-      <p class="section-desc mb-1">Imèl: <a href="mailto:ogsunentreprise@gmail.com" class="text-gold">ogsunentreprise@gmail.com</a></p>
-      <p class="section-desc mb-0">Natcash / Moncash: <span class="text-gold">32924776</span></p>
-    </div>
-  </div>
-</section>
-
-<footer class="footer-kg">
-  <div class="container">
-    <div class="footer-bottom" style="border-top:none;margin-top:0;padding-top:0;">
-      <span>2026 KAY PAM. Tout dwa rezève.</span>
-    </div>
-  </div>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="js/main.js"></script>
+<header id="nav"></header>
+<main class="page"><div class="container" style="max-width:720px">
+  <p class="eyebrow">Kontak</p><h1 class="title">Ekri nou</h1>
+  <p class="muted">Fòm nan prepare mesaj la; se sou WhatsApp ou voye l.</p>
+  <form class="panel row g-3 mx-0" id="form">
+    <div class="col-md-6"><label for="nom">Non konplè</label><input class="form-control" id="nom" name="nom" required></div>
+    <div class="col-md-6"><label for="sujet">Sijè</label><select class="form-select" id="sujet" name="sujet"><option>Mwen chèche yon kay</option><option>Mwen vle pibliye yon kay</option><option>Abònman oswa peyman</option><option>Modpas bliye</option><option>Siyale yon anons</option><option>Lòt kesyon</option></select></div>
+    <div class="col-12"><label for="message">Mesaj</label><textarea class="form-control" id="message" name="message" rows="5" required></textarea></div>
+    <div class="col-12 d-flex flex-wrap gap-2"><button class="btn-gold">Voye sou WhatsApp</button><a class="btn-line" href="mailto:ogsunentreprise@gmail.com">Voye yon imèl</a></div>
+  </form>
+</div></main>
+<footer id="foot"></footer>
+<script src="/js/main.js"></script>
 <script>
-document.getElementById('contactForm').addEventListener('submit', e => {
+$('#form').addEventListener('submit', e => {
   e.preventDefault();
-  const fd = new FormData(e.target);
-  const msg = encodeURIComponent(
-    'Bonjour KAY PAM,\n\nNon: ' + fd.get('nom') +
-    '\nTelefòn: ' + fd.get('telephone') +
-    '\nImèl: ' + (fd.get('email') || 'N/A') +
-    '\nSijè: ' + fd.get('sujet') +
-    '\nMesaj: ' + fd.get('message')
-  );
-  alert('Mèsi. W ap redirije sou WhatsApp pou konfime mesaj ou.');
-  window.location.href = 'https://wa.me/50932924776?text=' + msg;
+  const f = new FormData(e.target);
+  location.href = waLink(ADMIN_TEL, `Bonjou KAY PAM\nNon: ${f.get('nom')}\nSijè: ${f.get('sujet')}\n\n${f.get('message')}`);
 });
 </script>
 </body>

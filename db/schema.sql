@@ -62,3 +62,9 @@ CREATE TABLE IF NOT EXISTS paiements (
 
 CREATE INDEX IF NOT EXISTS idx_annonces_user ON annonces(user_id);
 CREATE INDEX IF NOT EXISTS idx_messages_conv ON messages(conversation_id);
+
+-- Mizajou pou baz done ki te deja egziste
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS read_at TIMESTAMP;
+ALTER TABLE paiements ADD COLUMN IF NOT EXISTS mois INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE annonces ADD COLUMN IF NOT EXISTS stamped BOOLEAN NOT NULL DEFAULT FALSE;
+CREATE INDEX IF NOT EXISTS idx_paiements_user ON paiements(user_id);
