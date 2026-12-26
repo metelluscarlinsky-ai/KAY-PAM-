@@ -1,5 +1,6 @@
 /* ============================================
-   KAY PAM - Main JS (v3)
+   KAY PAM - Main JS (v4)
+   Ak bouton Chat nan modal detay la
    ============================================ */
 
 const API = '';
@@ -35,6 +36,7 @@ function escapeHTML(str) {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[s]));
 }
+
 function formatPrix(prix) {
   return Number(prix || 0).toLocaleString('fr-FR') + ' GDES';
 }
@@ -62,7 +64,7 @@ function initMap(lat, lng, containerId) {
   el.innerHTML = `<iframe src="${url}" style="width:100%;height:260px;border:1px solid var(--border-soft);border-radius:0.75rem;" loading="lazy"></iframe>`;
 }
 
-/* ---------- Kat kay la (foto + prix + propriétè + lokalizasyon) ---------- */
+/* ---------- Kat kay la ---------- */
 
 function propertyCardHTML(a) {
   const img = (a.photos && a.photos[0]) || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=900&q=80';
@@ -102,6 +104,8 @@ function propertyCardHTML(a) {
   `;
 }
 
+/* ---------- Modal Detay + Bouton Chat ---------- */
+
 function bindDetailButtons(container) {
   container.querySelectorAll('[data-detail]').forEach(btn => {
     btn.addEventListener('click', async () => {
@@ -116,6 +120,12 @@ function bindDetailButtons(container) {
         const photos = (a.photos || []).map(p =>
           `<img src="${escapeHTML(p)}" alt="Foto kay" style="width:100%;max-height:220px;object-fit:cover;border-radius:0.5rem;margin-bottom:0.5rem;">`
         ).join('');
+        const user = getUser();
+        const isOwner = user && Number(user.id) === Number(a.user_id);
+        const chatBtn = isOwner
+          ? '<span class="section-desc" style="font-size:0.8rem;">Se kay ou menm.</span>'
+          : `<button class="btn-gold" id="startChatBtn" data-annonce="${a.id}" data-owner="${a.user_id}" style="font-size:0.82rem;padding:0.55rem 1rem;">Kòmanse Chat</button>`;
+
         body.innerHTML = `
           <div class="row g-3">
             <div class="col-md-6">${photos || '<p class="section-desc">Pa gen foto.</p>'}</div>
@@ -135,13 +145,41 @@ function bindDetailButtons(container) {
                 <strong>Zòn / Adrès:</strong> ${escapeHTML(a.adresse || '')}
               </p>
               ${a.video_url ? `<video src="${escapeHTML(a.video_url)}" controls style="width:100%;border-radius:0.5rem;margin-bottom:0.5rem;"></video>` : ''}
+              <div class="d-flex flex-wrap gap-2 mb-3" id="detailActions">
+                ${chatBtn}
+              </div>
               <div id="detailMap"></div>
             </div>
           </div>
         `;
+
         const modal = new bootstrap.Modal(modalEl);
         modal.show();
         setTimeout(() => initMap(a.latitude, a.longitude, 'detailMap'), 400);
+
+        const chatBtnEl = document.getElementById('startChatBtn');
+        if (chatBtnEl) {
+          chatBtnEl.addEventListener('click', async () => {
+            if (!user) {
+              alert('Ou bezwen konekte pou kòmanse yon chat.');
+              window.location.href = 'login.html';
+              return;
+            }
+            try {
+              chatBtnEl.disabled = true;
+              chatBtnEl.textContent = 'Ap ouvri...';
+              await apiFetch('/api/conversations', {
+                method: 'POST',
+                body: JSON.stringify({ annonce_id: a.id })
+              });
+              window.location.href = 'chat.html';
+            } catch (err) {
+              alert('Erè: ' + err.message);
+              chatBtnEl.disabled = false;
+              chatBtnEl.textContent = 'Kòmanse Chat';
+            }
+          });
+        }
       } catch (err) {
         alert('Erè chajman detay: ' + err.message);
       }
@@ -167,7 +205,6 @@ async function loadHomeListings() {
 function initHomeSearch() {
   const form = document.getElementById('homeSearchForm');
   if (!form) return;
-
   if (typeof ZONES_GONAIVES !== 'undefined') {
     const sel = form.querySelector('[name="katye"]');
     if (sel && sel.tagName === 'SELECT') {
@@ -175,7 +212,6 @@ function initHomeSearch() {
         ZONES_GONAIVES.map(z => `<option>${escapeHTML(z)}</option>`).join('');
     }
   }
-
   form.addEventListener('submit', e => {
     e.preventDefault();
     const params = new URLSearchParams();
@@ -197,7 +233,7 @@ function initNewsletter() {
   });
 }
 
-/* ---------- Paj Kay yo (annonces.html) ---------- */
+/* ---------- Paj Kay yo ---------- */
 
 async function initAnnoncesPage() {
   const grid = document.getElementById('annoncesGrid');
@@ -213,7 +249,6 @@ async function initAnnoncesPage() {
     filterKatye.innerHTML = '<option value="">Zòn: Tout Gonaïves</option>' +
       ZONES_GONAIVES.map(z => `<option>${escapeHTML(z)}</option>`).join('');
   }
-
   if (filterType && params.get('type')) filterType.value = params.get('type');
   if (filterCategorie && params.get('categorie')) filterCategorie.value = params.get('categorie');
   if (filterKatye && params.get('katye')) filterKatye.value = params.get('katye');
@@ -246,15 +281,14 @@ async function initAnnoncesPage() {
   applyFilters();
 }
 
-/* ---------- Paj Pibliye (publier.html) ---------- */
+/* ---------- Paj Pibliye ---------- */
 
 async function initPublierPage() {
   const form = document.getElementById('publierForm');
   if (!form) return;
-
   const user = getUser();
   if (!user) {
-    form.innerHTML = '<div class="col-12"><p class="section-desc">Ou bezwen kreye yon kont oswa konekte pou pibliye yon kay.</p><a href="register.html?role=proprietaire" class="btn-gold mt-3">Kreye Kont</a> <a href="login.html" class="btn-outline-gold mt-3">Konekte</a></div>';
+    form.innerHTML = '<div class="col-12"><p class="section-desc">Ou bezwen yon kont pou pibliye yon kay.</p><a href="register.html?role=proprietaire" class="btn-gold mt-3">Kreye Kont</a> <a href="login.html" class="btn-outline-gold mt-3">Konekte</a></div>';
     return;
   }
 
@@ -288,7 +322,6 @@ async function initPublierPage() {
     e.preventDefault();
     const fd = new FormData(form);
     if (lat !== null) { fd.set('latitude', lat); fd.set('longitude', lng); }
-
     const btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
     btn.textContent = 'Ap pibliye...';
