@@ -5,60 +5,432 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Chat - KAY PAM</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ---------- Chat Pwofesyonèl (koulè KAY PAM) ---------- */
+    body { overflow: hidden; }
+    .chat-page {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: #0A0A0A;
+    }
+    .chat-topbar {
+      background: #111111;
+      border-bottom: 1px solid var(--border-soft);
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .chat-topbar .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--text-light);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .chat-topbar .brand svg { color: var(--gold); }
+
+    .chat-container {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      background: #0A0A0A;
+    }
+
+    /* ---------- Lis konvèsasyon (gòch) ---------- */
+    .chat-sidebar {
+      width: 340px;
+      border-right: 1px solid var(--border-soft);
+      background: #111111;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .chat-sidebar-header {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .chat-sidebar-header h5 {
+      font-family: 'Playfair Display', serif;
+      color: var(--text-light);
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    .chat-sidebar-header p {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      margin: 0.25rem 0 0;
+    }
+    .chat-conv-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .chat-conv {
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .chat-conv:hover { background: rgba(201, 169, 110, 0.06); }
+    .chat-conv.active {
+      background: rgba(201, 169, 110, 0.12);
+      border-left: 3px solid var(--gold);
+    }
+    .chat-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #8c6d2f);
+      color: #0A0A0A;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1rem;
+      flex-shrink: 0;
+      font-family: 'Playfair Display', serif;
+    }
+    .chat-conv-info { flex: 1; min-width: 0; }
+    .chat-conv-info .name {
+      color: var(--text-light);
+      font-weight: 500;
+      font-size: 0.92rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .chat-conv-info .annonce {
+      color: var(--gold);
+      font-size: 0.75rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .chat-conv-info .last {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-top: 0.1rem;
+    }
+
+    /* ---------- Fenèt chat (dwat) ---------- */
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #0A0A0A;
+    }
+    .chat-header {
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--border-soft);
+      background: #111111;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .chat-header-info { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+    .chat-header-info .name {
+      color: var(--text-light);
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .chat-header-info .status {
+      color: var(--gold);
+      font-size: 0.75rem;
+    }
+    .chat-header-actions { display: flex; gap: 0.5rem; }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      background:
+        radial-gradient(circle at top left, rgba(201,169,110,0.04), transparent 40%),
+        #0A0A0A;
+    }
+    .chat-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 2rem;
+    }
+    .chat-empty .icon {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: rgba(201,169,110,0.1);
+      border: 1px solid var(--border-soft);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem;
+      color: var(--gold);
+    }
+
+    .msg-row {
+      display: flex;
+      margin-bottom: 0.25rem;
+    }
+    .msg-row.me { justify-content: flex-end; }
+    .msg-row.other { justify-content: flex-start; }
+
+    .msg-bubble {
+      max-width: 70%;
+      padding: 0.55rem 0.85rem 0.35rem;
+      border-radius: 0.9rem;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      position: relative;
+      word-wrap: break-word;
+    }
+    .msg-row.me .msg-bubble {
+      background: linear-gradient(135deg, var(--gold), #b8935a);
+      color: #0A0A0A;
+      border-bottom-right-radius: 0.2rem;
+    }
+    .msg-row.other .msg-bubble {
+      background: #1A1A1A;
+      border: 1px solid rgba(255,255,255,0.06);
+      color: var(--text-light);
+      border-bottom-left-radius: 0.2rem;
+    }
+    .msg-bubble .sender {
+      font-size: 0.68rem;
+      font-weight: 600;
+      opacity: 0.75;
+      margin-bottom: 0.1rem;
+    }
+    .msg-bubble .time {
+      font-size: 0.65rem;
+      opacity: 0.7;
+      text-align: right;
+      margin-top: 0.15rem;
+    }
+    .msg-bubble .time .check { margin-left: 0.2rem; }
+
+    .chat-input-area {
+      padding: 0.85rem 1rem;
+      border-top: 1px solid var(--border-soft);
+      background: #111111;
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+    }
+    .chat-input-area input {
+      flex: 1;
+      background: #1A1A1A;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 2rem;
+      padding: 0.7rem 1.1rem;
+      color: var(--text-light);
+      outline: none;
+      font-size: 0.92rem;
+    }
+    .chat-input-area input:focus { border-color: var(--gold); }
+    .chat-send-btn {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #0A0A0A;
+      border: none;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .chat-send-btn:hover { transform: scale(1.05); }
+    .chat-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .typing-indicator {
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-style: italic;
+      padding: 0.2rem 0.5rem;
+    }
+
+    /* ---------- Mobil ---------- */
+    @media (max-width: 768px) {
+      .chat-sidebar {
+        width: 100%;
+        display: block;
+      }
+      .chat-main { display: none; }
+      .chat-container.in-conv .chat-sidebar { display: none; }
+      .chat-container.in-conv .chat-main { display: flex; }
+      .chat-back-btn { display: inline-flex !important; }
+    }
+    .chat-back-btn { display: none; }
+
+    /* Scrollbar elegant */
+    .chat-conv-list::-webkit-scrollbar,
+    .chat-messages::-webkit-scrollbar { width: 6px; }
+    .chat-conv-list::-webkit-scrollbar-thumb,
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: rgba(201,169,110,0.3);
+      border-radius: 10px;
+    }
+  </style>
 </head>
 <body>
-<nav class="navbar-kg">
-  <div class="container d-flex align-items-center justify-content-between">
+
+<div class="chat-page">
+  <!-- Top bar -->
+  <div class="chat-topbar">
     <a href="index.html" class="brand">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V21H3V10.5z"/><path d="M9 21V13h6v8"/></svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M3 10.5L12 3l9 7.5V21H3V10.5z"/><path d="M9 21V13h6v8"/>
+      </svg>
       KAY PAM
     </a>
-    <a href="dashboard.html" class="btn-outline-gold">Dashboard</a>
+    <div class="d-flex align-items-center gap-2">
+      <a href="annonces.html" class="btn-outline-gold" style="padding:0.4rem 0.9rem;font-size:0.8rem;">Kay yo</a>
+      <a href="dashboard.html" class="btn-outline-gold" style="padding:0.4rem 0.9rem;font-size:0.8rem;">Dashboard</a>
+    </div>
   </div>
-</nav>
 
-<div class="container-fluid" style="padding:0;">
-  <div class="chat-shell">
-    <aside class="chat-list" id="chatList"></aside>
-    <section class="chat-window">
-      <div class="chat-messages" id="chatMessages"><p class="section-desc">Chwazi yon konvèsasyon.</p></div>
-      <form class="chat-input" id="chatForm" style="display:none;">
-        <input type="text" id="chatInput" placeholder="Ekri mesaj ou..." autocomplete="off">
-        <button type="submit" class="btn-gold">Voye</button>
+  <!-- Kontni chat la -->
+  <div class="chat-container" id="chatContainer">
+    <!-- Sidebar: Lis konvèsasyon yo -->
+    <aside class="chat-sidebar">
+      <div class="chat-sidebar-header">
+        <h5>Konvèsasyon</h5>
+        <p id="convCount">0 konvèsasyon</p>
+      </div>
+      <div class="chat-conv-list" id="chatList">
+        <div class="p-4 text-center section-desc">Ap chaje...</div>
+      </div>
+    </aside>
+
+    <!-- Fenèt chat -->
+    <main class="chat-main">
+      <div class="chat-header" id="chatHeader" style="display:none;">
+        <div class="chat-header-info">
+          <button class="btn-outline-gold chat-back-btn" id="backBtn" style="padding:0.35rem 0.7rem;font-size:0.75rem;">Retounen</button>
+          <div class="chat-avatar" id="headerAvatar">?</div>
+          <div>
+            <div class="name" id="headerName">-</div>
+            <div class="status" id="headerAnnonce">-</div>
+          </div>
+        </div>
+        <div class="chat-header-actions">
+          <a href="#" target="_blank" id="waBtn" class="btn-outline-gold" style="padding:0.4rem 0.8rem;font-size:0.78rem;">WhatsApp</a>
+          <a href="#" id="annonceBtn" class="btn-gold" style="padding:0.4rem 0.8rem;font-size:0.78rem;">Detay Kay</a>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-empty" id="chatEmpty">
+          <div class="icon">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <h5 class="serif">Chwazi yon konvèsasyon</h5>
+          <p class="section-desc" style="max-width:300px;">Klike sou yon konvèsasyon sou bò gòch la pou kòmanse pale ak yon propriétè oswa yon lokatè.</p>
+        </div>
+      </div>
+
+      <form class="chat-input-area" id="chatForm" style="display:none;">
+        <input type="text" id="chatInput" placeholder="Ekri yon mesaj..." autocomplete="off" aria-label="Mesaj">
+        <button type="submit" class="chat-send-btn" id="sendBtn" aria-label="Voye">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>
+          </svg>
+        </button>
       </form>
-    </section>
+    </main>
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/main.js"></script>
 <script>
 let activeConvId = null;
+let activeConv = null;
 let pollTimer = null;
+let allConversations = [];
+
+function getInitials(name) {
+  if (!name) return '?';
+  const parts = name.trim().split(/\s+/);
+  return parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0][0].toUpperCase();
+}
+
+function formatTime(iso) {
+  const d = new Date(iso);
+  return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatDateShort(iso) {
+  const d = new Date(iso);
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return formatTime(iso);
+  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+}
 
 async function loadConversations() {
   try {
     const list = await apiFetch('/api/conversations');
+    allConversations = list;
     const box = document.getElementById('chatList');
-    if (!list.length) { box.innerHTML = '<p class="section-desc p-3">Pa gen konvèsasyon.</p>'; return; }
+    document.getElementById('convCount').textContent = list.length + ' konvèsasyon';
+
+    if (!list.length) {
+      box.innerHTML = '<div class="p-4 text-center section-desc">Pa gen konvèsasyon ankò. Ale sou yon kay epi klike "Kontakte" pou kòmanse.</div>';
+      return;
+    }
+
     const user = getUser();
     box.innerHTML = list.map(c => {
       const other = c.proprietaire_id === user.id ? c.locataire_nom : c.proprietaire_nom;
-      return `<div class="chat-conv" data-conv="${c.id}"><strong>${escapeHTML(other)}</strong><p class="section-desc" style="font-size:0.8rem;margin:0;">${escapeHTML(c.annonce_titre)}</p></div>`;
+      const isActive = Number(c.id) === Number(activeConvId);
+      return `
+        <div class="chat-conv ${isActive ? 'active' : ''}" data-conv="${c.id}">
+          <div class="chat-avatar">${escapeHTML(getInitials(other))}</div>
+          <div class="chat-conv-info">
+            <div class="name">${escapeHTML(other)}</div>
+            <div class="annonce">${escapeHTML(c.annonce_titre || '')}</div>
+            <div class="last">Klike pou ouvri konvèsasyon an</div>
+          </div>
+        </div>
+      `;
     }).join('');
+
     box.querySelectorAll('[data-conv]').forEach(el => {
       el.addEventListener('click', () => openConversation(Number(el.dataset.conv)));
     });
-  } catch (e) { console.error(e); }
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 async function openConversation(id) {
   activeConvId = id;
-  document.querySelectorAll('.chat-conv').forEach(el => el.classList.toggle('active', Number(el.dataset.conv) === id));
+  activeConv = allConversations.find(c => Number(c.id) === Number(id));
+  document.getElementById('chatContainer').classList.add('in-conv');
+  document.getElementById('chatHeader').style.display = 'flex';
   document.getElementById('chatForm').style.display = 'flex';
+  document.getElementById('chatEmpty').style.display = 'none';
+
+  const user = getUser();
+  const other = activeConv ? (activeConv.proprietaire_id === user.id ? activeConv.locataire_nom : activeConv.proprietaire_nom) : '';
+  document.getElementById('headerName').textContent = other;
+  document.getElementById('headerAvatar').textContent = getInitials(other);
+  document.getElementById('headerAnnonce').textContent = activeConv ? activeConv.annonce_titre : '';
+
+  // Bouton WhatsApp ak Detay Kay
+  const waBtn = document.getElementById('waBtn');
+  const annonceBtn = document.getElementById('annonceBtn');
+  if (waBtn) waBtn.href = 'https://wa.me/50932924776?text=' + encodeURIComponent('Bonjour, mwen pale de kay "' + (activeConv ? activeConv.annonce_titre : '') + '"');
+  if (annonceBtn) annonceBtn.href = 'annonces.html';
+
+  await loadConversations();
   await loadMessages();
   if (pollTimer) clearInterval(pollTimer);
   pollTimer = setInterval(loadMessages, 3000);
@@ -70,14 +442,38 @@ async function loadMessages() {
     const list = await apiFetch('/api/conversations/' + activeConvId + '/messages');
     const user = getUser();
     const box = document.getElementById('chatMessages');
+
+    if (!list.length) {
+      box.innerHTML = `
+        <div class="chat-empty" style="display:flex;">
+          <div class="icon">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <h5 class="serif">Pa gen mesaj ankò</h5>
+          <p class="section-desc">Ekri premye mesaj la pou kòmanse konvèsasyon an.</p>
+        </div>
+      `;
+      return;
+    }
+
     box.innerHTML = list.map(m => `
-      <div class="msg ${m.sender_id === user.id ? 'me' : 'other'}">
-        <div class="sender">${escapeHTML(m.sender_nom)}</div>
-        ${escapeHTML(m.contenu)}
+      <div class="msg-row ${m.sender_id === user.id ? 'me' : 'other'}">
+        <div class="msg-bubble">
+          ${m.sender_id !== user.id ? `<div class="sender">${escapeHTML(m.sender_nom)}</div>` : ''}
+          ${escapeHTML(m.contenu)}
+          <div class="time">
+            ${formatTime(m.created_at)}
+            ${m.sender_id === user.id ? '<span class="check">&#10003;&#10003;</span>' : ''}
+          </div>
+        </div>
       </div>
-    `).join('') || '<p class="section-desc">Pa gen mesaj.</p>';
+    `).join('');
     box.scrollTop = box.scrollHeight;
-  } catch (e) { console.error(e); }
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 document.getElementById('chatForm').addEventListener('submit', async e => {
@@ -86,14 +482,28 @@ document.getElementById('chatForm').addEventListener('submit', async e => {
   const contenu = input.value.trim();
   if (!contenu || !activeConvId) return;
   input.value = '';
+  document.getElementById('sendBtn').disabled = true;
   try {
-    await apiFetch('/api/conversations/' + activeConvId + '/messages', { method: 'POST', body: JSON.stringify({ contenu }) });
+    await apiFetch('/api/conversations/' + activeConvId + '/messages', {
+      method: 'POST',
+      body: JSON.stringify({ contenu })
+    });
     await loadMessages();
-  } catch (e) { alert(e.message); }
+  } catch (err) {
+    alert('Erè: ' + err.message);
+  } finally {
+    document.getElementById('sendBtn').disabled = false;
+  }
+});
+
+document.getElementById('backBtn').addEventListener('click', () => {
+  document.getElementById('chatContainer').classList.remove('in-conv');
+  if (pollTimer) clearInterval(pollTimer);
 });
 
 document.addEventListener('DOMContentLoaded', () => {
   if (!getUser()) { window.location.href = 'login.html'; return; }
+  updateNavAuth();
   loadConversations();
 });
 </script>
