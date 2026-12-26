@@ -3,20 +3,27 @@ services:
     name: kay-pam
     env: node
     plan: free
+    region: ohio
     buildCommand: npm install
     startCommand: node server.js
     envVars:
+      - key: NODE_VERSION
+        value: 20.11.0
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET
-        sync: false
-      - key: CLOUDINARY_CLOUD_NAME
-        sync: false
-      - key: CLOUDINARY_API_KEY
-        sync: false
-      - key: CLOUDINARY_API_SECRET
         sync: false
       - key: ADMIN_EMAIL
         value: ogsunentreprise@gmail.com
       - key: ADMIN_PASSWORD
         value: admin2026
+      - key: AWS_ENDPOINT_URL_S3
+        value: https://br-rough-flower-bonqrxp3.storage.c-11.us-east-2.aws.neon.tech
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_REGION
+        value: us-east-2
+      - key: S3_BUCKET
+        value: kay-pam-uploads
